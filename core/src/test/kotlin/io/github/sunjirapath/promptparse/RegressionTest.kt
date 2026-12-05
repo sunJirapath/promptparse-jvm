@@ -6,6 +6,7 @@ import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -68,10 +69,14 @@ class RegressionTest {
     @Test
     fun `control characters are not case-folded into hex digits in the CRC compare`() {
         // 0x10 or 0x20 equals '0' (0x30): a sloppy "or 0x20" comparison accepted this
-        val valid = PromptPay.anyId(AnyIdType.MSISDN, "0812223333", BigDecimal(30))
+        // (the CRC of the anyId payload for 0812223333 is 3CAD, which has no '0'; that fixture made the check vacuous)
+        val valid = LEADING_ZERO_CRC_PAYMENT // CRC 05D8
         val crc = valid.takeLast(4)
         val forged = crc.map { if (it == '0') '\u0010' else it }.joinToString("")
-        if (forged != crc) assertNull(PromptParse.parse(valid.dropLast(4) + forged, strict = true))
+        assertNotEquals(crc, forged)
+        assertNotNull(PromptParse.parse(valid, strict = true))
+        assertNull(PromptParse.parse(valid.dropLast(4) + forged, strict = true))
+        assertEquals(false, PromptParse.validateCrc(valid.dropLast(4) + forged))
     }
 
     @Test
