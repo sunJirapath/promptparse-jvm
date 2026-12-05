@@ -23,7 +23,7 @@ Slip Verify / Mini QR (standard + TrueMoney) · BOT 1D barcode → QR · generic
 
 ### Install
 
-Latest version: **0.1.2**, available on Maven Central.
+Latest version: **0.1.3**, available on Maven Central.
 
 > **Coordinates changed in 0.1.2.** The groupId is now `io.github.sunjirapath.promptparse` (it matches the Java
 > package). Versions 0.1.0 and 0.1.1 stay on Maven Central under the old `io.github.sunjirapath:promptparse`;
@@ -34,7 +34,7 @@ Latest version: **0.1.2**, available on Maven Central.
 ```kotlin
 // Gradle (Kotlin DSL)
 dependencies {
-    implementation("io.github.sunjirapath.promptparse:promptparse:0.1.2")
+    implementation("io.github.sunjirapath.promptparse:promptparse:0.1.3")
 }
 ```
 
@@ -43,7 +43,7 @@ dependencies {
 <dependency>
   <groupId>io.github.sunjirapath.promptparse</groupId>
   <artifactId>promptparse</artifactId>
-  <version>0.1.2</version>
+  <version>0.1.3</version>
 </dependency>
 ```
 
@@ -133,7 +133,7 @@ bank registration or payment authenticity. Existing one-argument calls retain pe
 Payment readers reject duplicate critical tags, duplicate known account/reference fields, mixed AnyID/Bill Payment
 templates and multiple recipient types when validation is enabled. Unknown extension fields remain permissive.
 Slip readers check 3-digit bank codes or 8-digit dates (shape only), and reject duplicate known fields/root tags.
-Since 0.1.3 (the snippets above pin 0.1.2, which does not have these yet): both slip readers always require
+Since 0.1.3: both slip readers always require
 exactly one final root CRC tag `91`, including when field validation is disabled;
 TrueMoney messages accept ASCII UTF-16BE hex (either case) and malformed hex or unpaired surrogates are ignored;
 `TrueMoney.build` rejects unpaired surrogates in a message; and `PromptPay.billPayment` rejects them in its
@@ -237,7 +237,7 @@ This project is licensed under the [Apache License 2.0](LICENSE).
 
 ### ติดตั้ง
 
-เวอร์ชันล่าสุด **0.1.2** บน Maven Central: `io.github.sunjirapath.promptparse:promptparse:0.1.2`
+เวอร์ชันล่าสุด **0.1.3** บน Maven Central: `io.github.sunjirapath.promptparse:promptparse:0.1.3`
 (ตั้งแต่ 0.1.2 groupId เปลี่ยนเป็น `io.github.sunjirapath.promptparse`; 0.1.0 และ 0.1.1 ยังอยู่ที่ `io.github.sunjirapath:promptparse`)
 
 GitHub release `v0.1.1` ถูกแทนที่ด้วย `v0.1.2` แล้ว ควรใช้ 0.1.2 ขึ้นไป
