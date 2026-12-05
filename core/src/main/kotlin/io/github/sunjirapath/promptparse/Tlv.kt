@@ -7,6 +7,23 @@ internal const val CRC_TAG_ID: String = "63"
 internal const val MAX_VALUE_LENGTH: Int = 99
 
 /**
+ * True if [s] has no unpaired UTF-16 surrogate. Only then do the TLV length and CRC computed by [Tlv] agree with
+ * what `String.getBytes(UTF_8)` writes (an unpaired surrogate is `?` there but U+FFFD here).
+ */
+internal fun isWellFormedUtf16(s: String): Boolean {
+    var i = 0
+    while (i < s.length) {
+        val c = s[i]
+        when {
+            c.isHighSurrogate() && i + 1 < s.length && s[i + 1].isLowSurrogate() -> i += 2
+            c.isSurrogate() -> return false
+            else -> i++
+        }
+    }
+    return true
+}
+
+/**
  * TLV plumbing shared by [Tag], [EmvcoQr] and [PromptParse].
  *
  * Lengths are counted in UTF-8 bytes (SPEC_NOTES Q2): that is what the CRC covers and what the

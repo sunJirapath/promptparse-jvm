@@ -52,7 +52,10 @@ public object PromptPay {
      * [billerId] is 13 digits (tax ID) or 15 (tax ID + suffix). [ref1] is required; [ref2] and
      * [ref3] (the reference's "undocumented" tag 62/07) are left out when `null` or empty. Amount as in [anyId].
      *
-     * @throws IllegalArgumentException on a malformed [billerId], an empty [ref1], an invalid [amount], or a field too long for its tag.
+     * @throws IllegalArgumentException on a malformed [billerId], an empty [ref1], a reference containing an
+     *   unpaired UTF-16 surrogate, an invalid [amount], or a field too long for its tag. The Bill Payment
+     *   template (tag 30) must fit in 99 UTF-8 bytes, so with a 15-digit [billerId] [ref1] can be at most 56
+     *   bytes, and [ref1] plus [ref2] at most 52 bytes together.
      */
     @JvmStatic
     @JvmOverloads
@@ -67,6 +70,9 @@ public object PromptPay {
             "billerId must be 13 or 15 digits"
         }
         require(ref1.isNotEmpty()) { "ref1 must not be empty" }
+        require(isWellFormedUtf16(ref1) && isWellFormedUtf16(ref2.orEmpty()) && isWellFormedUtf16(ref3.orEmpty())) {
+            "references must not contain an unpaired surrogate"
+        }
         val subTags = mutableListOf(Tag("00", AID_BILL_PAYMENT), Tag("01", billerId), Tag("02", ref1))
         if (!ref2.isNullOrEmpty()) subTags.add(Tag("03", ref2))
         val extra = if (ref3.isNullOrEmpty()) emptyList() else listOf(Tag.template("62", listOf(Tag("07", ref3))))
