@@ -1,5 +1,6 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm
+import com.vanniktech.maven.publish.SourcesJar
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import org.gradle.jvm.tasks.Jar
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -152,7 +153,9 @@ tasks.check { dependsOn(artifactSmokeTest) }
 
 // Release configuration. Nothing is published from a normal build; see .github/workflows/release.yml.
 mavenPublishing {
-    configure(KotlinJvm(javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml"), sourcesJar = true))
+    configure(
+        KotlinJvm(javadocJar = JavadocJar.Dokka("dokkaGeneratePublicationHtml"), sourcesJar = SourcesJar.Sources()),
+    )
     publishToMavenCentral()
     signAllPublications()
     // groupId (GROUP), version (VERSION_NAME) and artifactId (POM_ARTIFACT_ID) come from gradle.properties.

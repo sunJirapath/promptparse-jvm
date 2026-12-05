@@ -79,6 +79,13 @@ So "match the reference exactly" has no single answer. Options:
 - (B) **UTF-8 bytes: consistent with the CRC and with the reference's non-ASCII vector; deviates from reference code only for non-ASCII.** ASCII payloads (all PromptPay/AnyID/Bill Payment cases) are identical under A and B. Emoji (astral) is the only place A and B differ from "code points".
 Default **B**, with tests for Thai, Latin-1 (`Café`), astral (`😀`) and a length-boundary case, plus a documented test showing what A would produce.
 
+Interoperability note: a consumer that counts EMVCo "characters" (code points or UTF-16 units) instead of UTF-8 bytes
+reads non-ASCII values differently from this library and from the reference's own non-ASCII vector; ASCII payloads
+(for example every AnyID, biller ID and date field, and any reference that is plain ASCII) are identical either way. An unpaired UTF-16 surrogate is the one input
+where even the byte counts differ: this library (like the reference's CRC) treats it as U+FFFD (3 bytes), whereas
+Java's `getBytes(UTF_8)` writes `?` (1 byte). `PromptPay.billPayment` therefore rejects it in its references; `Tag`, the
+slip builders and the parsers keep accepting it so that existing payloads round-trip.
+
 **Q3 — Lenient parsing of malformed TLV.** Reference never fails: a non-digit length yields `NaN` and re-parses garbage (`tlv.ts:31`, **[verified]**: `"0002ABxxxx"` → tag `xx` with value `xxxx`); a truncated tag is kept with a clamped value but its stored `length` still says the declared size (`tlv.ts:32-34`). **Default: lenient = stop at the first malformed (non-numeric length) or truncated tag and keep the tags before it (null if none); strict = any malformation, including trailing bytes or truncation, → null.** Never throws.
 
 **Q4 — Is the CRC tag part of `EmvcoQr`?** Brief wants `parse(encode(qr)) == qr`, and `encode()` always recomputes CRC. That only holds if the CRC tag isn't stored (otherwise `qr` from a hand-built list has no `63` but the re-parsed one does). **Default: the final tag is dropped from `EmvcoQr.tags` when its ID is `63` and length `04` (the CRC is derived, not data); `qr.tag("63")` returns `null`.** Reference's `getTag('63')` is not exercised by any reference test. Phase 2 will add a `crcTagId` parameter for `91`.

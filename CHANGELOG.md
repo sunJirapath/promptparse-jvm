@@ -6,12 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-05
+
 ### Fixed
 
 - TrueMoney messages require ASCII hex and well-formed UTF-16BE; malformed messages are ignored on parse,
   and the builder rejects unpaired surrogates. Valid Thai text, emoji and lowercase hex remain supported.
 - Both slip readers require exactly one final root CRC tag `91`, even without field validation.
   Additional root CRC tags are rejected; shortened-final-CRC repair and permissive field extraction remain available.
+- `PromptPay.billPayment` rejects an unpaired UTF-16 surrogate in `ref1`, `ref2` or `ref3` with
+  `IllegalArgumentException`. Such text was written as-is but counted as U+FFFD (3 bytes) in the TLV length and CRC,
+  which a consumer that encodes with `getBytes(UTF_8)` (`?`, 1 byte) would read differently. Valid text, including
+  Thai and emoji, is unchanged. `Tag`, `EmvcoQr`, the slip builders and the parsers still accept an unpaired
+  surrogate, as before (documented in `Tag` and `docs/SPEC_NOTES.md`).
+- `BotBarcode.parse` ignores at most one trailing line ending (`\n` or `\r\n`), as documented. A payload ending
+  in two line endings, such as `\n\r\n`, used to lose both and be accepted; it now returns `null`.
+
+### Documentation
+
+- `BotBarcodeInfo.toBillPayment` and `PromptPay.billPayment` document the reference length limits that come from the
+  99-byte Bill Payment template (with a 15-digit biller: `ref1` at most 56 bytes, `ref1` + `ref2` at most 52).
+- README: the Java parsing example null-checks its result; the CRC case rule and the `validateFields` scope of the
+  slip and barcode readers are stated accurately.
+
+### Tests
+
+- The CRC "control characters are not case-folded into hex digits" checks now run on a fixture whose CRC contains a
+  `0` (they were skipped before) and fail if the CRC comparison is made case-insensitive with `or 0x20`.
 
 ## [0.1.2] - 2026-10-13
 
@@ -87,7 +108,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Every deliberate difference is in `docs/SPEC_NOTES.md` and the README table. Tag order is unchanged from
   promptparse (tag 54 follows tag 58).
 
-[Unreleased]: https://github.com/sunJirapath/promptparse-jvm/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/sunJirapath/promptparse-jvm/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/sunJirapath/promptparse-jvm/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/sunJirapath/promptparse-jvm/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/sunJirapath/promptparse-jvm/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/sunJirapath/promptparse-jvm/releases/tag/v0.1.0

@@ -10,6 +10,12 @@ import java.util.Collections
  * never disagree. The TLV length is not stored: it is the UTF-8 byte length of [value] and is at
  * most 99.
  *
+ * An unpaired UTF-16 surrogate in [value] is accepted and counted as U+FFFD (3 bytes) in both the length and
+ * the CRC, like the reference implementation, so such a payload round-trips through this library. A consumer
+ * that encodes the string with `String.getBytes(UTF_8)` writes `?` (1 byte) instead and would disagree on
+ * length and CRC. `PromptPay.billPayment` rejects unpaired surrogates in its references; code that builds a [Tag]
+ * or a slip payload directly should do the same for untrusted text.
+ *
  * @throws IllegalArgumentException if [id] is not 2 ASCII digits, [value] is longer than 99 UTF-8
  *   bytes, or [subTags] do not encode to [value].
  */
