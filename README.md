@@ -23,7 +23,7 @@ Slip Verify / Mini QR (standard + TrueMoney) · BOT 1D barcode → QR · generic
 
 ### Install
 
-Latest version: **0.1.3**, available on Maven Central.
+Current version: **0.1.3**. The Maven Central badge above shows the latest published release.
 
 > **Coordinates changed in 0.1.2.** The groupId is now `io.github.sunjirapath.promptparse` (it matches the Java
 > package). Versions 0.1.0 and 0.1.1 stay on Maven Central under the old `io.github.sunjirapath:promptparse`;
@@ -237,7 +237,7 @@ This project is licensed under the [Apache License 2.0](LICENSE).
 
 ### ติดตั้ง
 
-เวอร์ชันล่าสุด **0.1.3** บน Maven Central: `io.github.sunjirapath.promptparse:promptparse:0.1.3`
+เวอร์ชันปัจจุบัน **0.1.3** (ป้าย Maven Central ด้านบนแสดงเวอร์ชันที่เผยแพร่ล่าสุด): `io.github.sunjirapath.promptparse:promptparse:0.1.3`
 (ตั้งแต่ 0.1.2 groupId เปลี่ยนเป็น `io.github.sunjirapath.promptparse`; 0.1.0 และ 0.1.1 ยังอยู่ที่ `io.github.sunjirapath:promptparse`)
 
 GitHub release `v0.1.1` ถูกแทนที่ด้วย `v0.1.2` แล้ว ควรใช้ 0.1.2 ขึ้นไป
