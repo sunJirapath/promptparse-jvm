@@ -33,6 +33,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - The CRC "control characters are not case-folded into hex digits" checks now run on a fixture whose CRC contains a
   `0` (they were skipped before) and fail if the CRC comparison is made case-insensitive with `or 0x20`.
+- A strict-parsing test now has a valid final CRC and an earlier CRC-like tag, so it fails if strict parsing decodes TLV
+  leniently (the existing trailing-bytes and truncated-value fixtures were rejected earlier by the CRC check).
+- The Android instrumented tests cover the TrueMoney message and duplicate slip CRC tag rules.
+
+### Changed
+
+- Build and CI only, no API change: the release workflow runs the JDK test matrix before publishing; Spotless 8.12.0,
+  Dokka 2.3.0 and Gradle 9.9.2.
 
 ## [0.1.2] - 2026-10-13
 
