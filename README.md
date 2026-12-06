@@ -23,7 +23,7 @@ Slip Verify / Mini QR (standard + TrueMoney) · BOT 1D barcode → QR · generic
 
 ### Install
 
-Latest version: **0.1.2**, available on Maven Central.
+Latest version: **0.1.3**, available on Maven Central.
 
 > **Coordinates changed in 0.1.2.** The groupId is now `io.github.sunjirapath.promptparse` (it matches the Java
 > package). Versions 0.1.0 and 0.1.1 stay on Maven Central under the old `io.github.sunjirapath:promptparse`;
@@ -34,7 +34,7 @@ Latest version: **0.1.2**, available on Maven Central.
 ```kotlin
 // Gradle (Kotlin DSL)
 dependencies {
-    implementation("io.github.sunjirapath.promptparse:promptparse:0.1.2")
+    implementation("io.github.sunjirapath.promptparse:promptparse:0.1.3")
 }
 ```
 
@@ -43,7 +43,7 @@ dependencies {
 <dependency>
   <groupId>io.github.sunjirapath.promptparse</groupId>
   <artifactId>promptparse</artifactId>
-  <version>0.1.2</version>
+  <version>0.1.3</version>
 </dependency>
 ```
 
@@ -133,16 +133,20 @@ bank registration or payment authenticity. Existing one-argument calls retain pe
 Payment readers reject duplicate critical tags, duplicate known account/reference fields, mixed AnyID/Bill Payment
 templates and multiple recipient types when validation is enabled. Unknown extension fields remain permissive.
 Slip readers check 3-digit bank codes or 8-digit dates (shape only), and reject duplicate known fields/root tags.
-Both slip readers always require exactly one final root CRC tag `91`, including when field validation is disabled.
-TrueMoney messages accept ASCII UTF-16BE hex (either case); malformed hex or unpaired surrogates are ignored.
-`TrueMoney.build` rejects unpaired surrogates in a message.
+Since 0.1.3: both slip readers always require
+exactly one final root CRC tag `91`, including when field validation is disabled;
+TrueMoney messages accept ASCII UTF-16BE hex (either case) and malformed hex or unpaired surrogates are ignored;
+`TrueMoney.build` rejects unpaired surrogates in a message; and `PromptPay.billPayment` rejects them in its
+references (`Tag`, `EmvcoQr` and the slip builders still accept them; see `Tag`).
 Barcode validation requires exactly 15 ASCII biller digits. Java slip calls use three arguments:
 `SlipVerify.parse(scanned, true, true)` and `SlipVerify.parseTrueMoney(scanned, false, true)`.
 
 ```java
 AnyIdInfo info = PromptPay.parseAnyId(scanned);           // null if not a PromptPay AnyID QR
 EmvcoQr qr = PromptParse.parse(scanned, true);            // null when invalid
-String target = qr.value("29", "01");
+if (qr != null) {
+    String target = qr.value("29", "01");                 // null if the tag is absent
+}
 ```
 
 A complete, self-checking Java example that calls every public entry point lives in
@@ -151,7 +155,7 @@ A complete, self-checking Java example that calls every public entry point lives
 ### Behavior in brief
 
 - Invalid *input to generators* throws `IllegalArgumentException`; invalid *payloads to parsers* return `null` / `false`. Parsers never throw.
-- TLV lengths count UTF-8 bytes; the CRC is CRC-16/CCITT-FALSE over UTF-8 bytes, always written in uppercase.
+- TLV lengths count UTF-8 bytes; the CRC is CRC-16/CCITT-FALSE over UTF-8 bytes, written in uppercase (the one exception is the TrueMoney slip builder, `SlipVerify.buildTrueMoney`, which writes it in lowercase like the reference); readers accept either case.
 - Amounts are `BigDecimal`, written with 2 decimals (`HALF_UP`); amounts <= 0 are rejected.
 - Slip verify parsers repair a CRC whose leading zeros a bank app dropped (1-3 hex digits left) unless `crcAutoFix = false`; builders never shorten it. `PromptParse.fixTruncatedCrc` does the same for tag-63 payment QRs on request.
 - Mobile numbers accept `0812345678`, `081-234-5678`, `+66812345678`, `66812345678`, `0066812345678`.
@@ -160,7 +164,7 @@ A complete, self-checking Java example that calls every public entry point lives
 Fixes since 0.1.0: getter lists are unmodifiable in Java as well as Kotlin;
 `Tag.template` preserves encoded values and derives children using the parser's one-level rule (empty children
 leave the value opaque); TrueMoney parsing preserves all ten local-number digits; strict parsing requires a final
-CRC tag. These changes are listed under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+CRC tag. These changes are listed under `[0.1.1]` in [CHANGELOG.md](CHANGELOG.md).
 
 ### Untrusted input size
 
@@ -233,7 +237,7 @@ This project is licensed under the [Apache License 2.0](LICENSE).
 
 ### ติดตั้ง
 
-เวอร์ชันล่าสุด **0.1.2** บน Maven Central: `io.github.sunjirapath.promptparse:promptparse:0.1.2`
+เวอร์ชันล่าสุด **0.1.3** บน Maven Central: `io.github.sunjirapath.promptparse:promptparse:0.1.3`
 (ตั้งแต่ 0.1.2 groupId เปลี่ยนเป็น `io.github.sunjirapath.promptparse`; 0.1.0 และ 0.1.1 ยังอยู่ที่ `io.github.sunjirapath:promptparse`)
 
 GitHub release `v0.1.1` ถูกแทนที่ด้วย `v0.1.2` แล้ว ควรใช้ 0.1.2 ขึ้นไป
@@ -260,9 +264,9 @@ SlipVerifyInfo slip = SlipVerify.parse(scanned);
 - `SlipVerify` (สลิปมาตรฐาน + TrueMoney) แก้ CRC ที่แอปธนาคารตัดเลข 0 นำหน้าให้อัตโนมัติ ปิดได้ด้วย `crcAutoFix = false`
 - ข้อมูลที่ส่งเข้า *ตัวสร้าง* ไม่ถูกต้อง จะ throw `IllegalArgumentException`; ส่วน *ตัวอ่าน* จะคืนค่า `null` / `false` และไม่ throw
 - ตัวอ่านจะตัดช่องว่างและขึ้นบรรทัดใหม่ที่เครื่องสแกนต่อท้ายให้
-- ความยาว TLV นับเป็นไบต์ UTF-8 และ CRC เป็น CRC-16/CCITT-FALSE ตัวพิมพ์ใหญ่เสมอ
+- ความยาว TLV นับเป็นไบต์ UTF-8 และ CRC เป็น CRC-16/CCITT-FALSE ตัวพิมพ์ใหญ่ (ยกเว้น `SlipVerify.buildTrueMoney` ที่เขียน CRC เป็นตัวพิมพ์เล็กตามไลบรารีต้นฉบับ) ตัวอ่านรับได้ทั้งสองแบบ
 - ยอดเงินใช้ `BigDecimal` ทศนิยม 2 ตำแหน่ง ปัดแบบ `HALF_UP` และไม่รับค่า <= 0
-- ตั้งแต่ `0.1.1` ตัวอ่าน AnyID/Bill Payment/TrueMoney/สลิป/บาร์โค้ด รับ `validateFields = true` เพื่อตรวจรูปแบบผู้รับ สกุลเงิน `764` ประเทศ `TH` และยอดเงิน
+- ตั้งแต่ `0.1.1` ตัวอ่าน AnyID/Bill Payment/TrueMoney/สลิป/บาร์โค้ด รับ `validateFields = true` เพื่อตรวจรูปแบบข้อมูล: AnyID/Bill Payment/TrueMoney ตรวจรูปแบบผู้รับ สกุลเงิน `764` ประเทศ `TH` และยอดเงิน; ตัวอ่านสลิปตรวจรหัสธนาคาร 3 หลักหรือวันที่ 8 หลัก (ตรวจรูปแบบเท่านั้น) และไม่รับ tag `00`/`51` ที่ซ้ำ โดยไม่ตรวจสกุลเงินหรือประเทศ; ตัวอ่านบาร์โค้ดตรวจว่า biller ID เป็นตัวเลข 15 หลัก
 - รายละเอียดความแตกต่างจากไลบรารีต้นฉบับ (TypeScript) อยู่ใน [`docs/SPEC_NOTES.md`](docs/SPEC_NOTES.md)
 
 ### เครดิตและสัญญาอนุญาต

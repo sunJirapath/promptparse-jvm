@@ -46,7 +46,9 @@ public object BotBarcode {
         payload: String,
         validateFields: Boolean = false,
     ): BotBarcodeInfo? {
-        val text = payload.trimStart().removeSuffix("\r\n").removeSuffix("\n")
+        val trimmed = payload.trimStart()
+        // at most ONE trailing line ending: "\r\n" or "\n" (a second one is data and fails the amount check)
+        val text = if (trimmed.endsWith("\r\n")) trimmed.dropLast(2) else trimmed.removeSuffix("\n")
         if (!text.startsWith("|")) return null
         val parts = text.substring(1).split('\r')
         if (parts.size != 4) return null
@@ -73,7 +75,12 @@ public data class BotBarcodeInfo(
     /**
      * The equivalent PromptPay Bill Payment (tag 30) QR. Works for billers whose bank accepts it.
      *
-     * @throws IllegalArgumentException if [billerId] is not 13 or 15 digits.
+     * [BotBarcode.parse] accepts references of any length, but the QR cannot hold them: the Bill Payment
+     * template must fit in 99 UTF-8 bytes. With a 15-digit [billerId], [ref1] can be at most 56 bytes, and
+     * [ref1] plus [ref2] at most 52 bytes together.
+     *
+     * @throws IllegalArgumentException if [billerId] is not 13 or 15 digits, if a reference is too long for the
+     *   template as described above, or if a reference contains an unpaired UTF-16 surrogate.
      */
     public fun toBillPayment(): String = PromptPay.billPayment(billerId, ref1, ref2, amount)
 }
