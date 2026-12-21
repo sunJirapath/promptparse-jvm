@@ -266,7 +266,7 @@ class ParserMatrixTest {
             val c = chars.copyOf()
             c[i] = chars[i + 1]
             c[i + 1] = chars[i]
-            val _ = p.parse(String(c)) // must not throw
+            p.parse(String(c)) // must not throw
         }
     }
 
@@ -305,7 +305,7 @@ class ParserMatrixTest {
     fun `non-ASCII junk inside a payload is rejected, not thrown on`(p: Parser) {
         for (i in listOf(0, 1, 5, p.valid.length / 2, p.valid.length - 1)) {
             val mutated = p.valid.substring(0, i) + "ก😀" + p.valid.substring(i)
-            val _ = p.parse(mutated)
+            p.parse(mutated)
         }
         if (p.crcTag != null) assertNull(p.parse(p.valid.dropLast(1) + "ก"))
     }
